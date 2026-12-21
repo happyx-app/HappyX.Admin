@@ -2,9 +2,19 @@
 # ${ADMIN_API_KEY} the admin key, which nginx adds to every API request so the browser never
 # holds it.
 
+# Only requests addressed to this dashboard by an IP address or by one of ${ADMIN_HOSTNAMES} get
+# here. Any other Host, such as a web page's own domain re-pointed at this machine (DNS
+# rebinding), lands on the server below and is dropped: otherwise a page a LAN visitor opens could
+# read the dashboard through their browser, since the source address would be on the allow list.
+server {
+    listen 8080 default_server;
+    server_name _;
+    return 444;
+}
+
 server {
     listen 8080;
-    server_name _;
+    server_name localhost ${ADMIN_HOSTNAMES} "~^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$" "~^\[[0-9a-fA-F:.%]+\]$";
     root /usr/share/nginx/html;
     server_tokens off;
 
