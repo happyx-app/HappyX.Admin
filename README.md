@@ -54,6 +54,9 @@ The dashboard is meant to be opened **only from your local network**:
   don't work there, and the admin key works nowhere else.
 - nginx answers only private addresses (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`,
   loopback and IPv6 local ranges) and only `GET` requests to the API.
+- It also answers only requests addressed to it by IP address, `localhost` or a name in
+  `ADMIN_HOSTNAMES`, and drops the rest, so a web page can't read it by pointing its own domain at
+  your NAS (DNS rebinding).
 - **Don't publish it to the internet**, behind a reverse proxy, a tunnel or a port forward. If you
   need it away from home, use a VPN into your network.
 
@@ -70,6 +73,7 @@ KEY=$(openssl rand -hex 32); echo "ADMIN_API_KEY=$KEY"; echo -n "$KEY" | sha256s
 | --- | --- |
 | `ADMIN_API_KEY` | The admin key. Without it the dashboard only shows how to set it up |
 | `API_URL` | The API's admin port on the internal network, default `http://api:8081` |
+| `ADMIN_HOSTNAMES` | Names besides `localhost` and IP addresses that open the dashboard, separated by spaces (e.g. `nas.local`). Empty by default |
 
 The image listens on port 8080 (`ghcr.io/happyx-app/happyx-admin`, amd64 and arm64).
 
